@@ -1,0 +1,14 @@
+let n = 25
+
+fn fib(x) {
+    if x <= 1 {
+        return x
+    }
+    return fib(x - 1) + fib(x - 2)
+}
+
+let start = clock()
+let result = fib(n)
+let elapsed = clock() - start
+print(result)
+print("seconds", elapsed)

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+<rect width="960" height="440" fill="#f8fafc"/>
+<g fill="#183452" font-family="Microsoft YaHei, sans-serif" font-size="17">
+<text x="36" y="47" font-size="25" font-weight="bold">QYA 核心耗时相当于 Python 的多少倍？</text>
+<text x="36" y="79" fill="#526780">大点为中位数之比，小点为各轮配对比值，横线为观测范围。</text>
+<path d="M200 110 v260" stroke="#d8e2ed"/>
+<text x="200" y="400" text-anchor="middle">0×</text>
+<path d="M320 110 v260" stroke="#d8e2ed"/>
+<text x="320" y="400" text-anchor="middle">46×</text>
+<path d="M440 110 v260" stroke="#d8e2ed"/>
+<text x="440" y="400" text-anchor="middle">92×</text>
+<path d="M560 110 v260" stroke="#d8e2ed"/>
+<text x="560" y="400" text-anchor="middle">138×</text>
+<path d="M680 110 v260" stroke="#d8e2ed"/>
+<text x="680" y="400" text-anchor="middle">184×</text>
+<path d="M800 110 v260" stroke="#d8e2ed"/>
+<text x="800" y="400" text-anchor="middle">230×</text>
+<text x="36" y="136">P1   平方和</text>
+<path d="M291.3689134305853 130 H309.5604043339513" stroke="#116B65" stroke-width="2"/>
+<circle cx="297.7870696715197" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="299.8614203831447" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="309.5604043339513" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="291.3689134305853" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="298.40060168924475" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="302.0702204419677" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="307.27382573565455" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="304.5604041700986" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="308.95206991961396" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="301.8864217391713" cy="130" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="303.30932264725845" cy="130" r="7" fill="#116B65" stroke="white"/>
+<text x="922" y="136" text-anchor="end" font-weight="bold">39.60×</text>
+<text x="36" y="191">P2   递归</text>
+<path d="M714.824123004046 185 H789.051345257961" stroke="#116B65" stroke-width="2"/>
+<circle cx="731.7534465690709" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="714.824123004046" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="751.5686298551187" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="765.654958662404" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="789.051345257961" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="764.1237897024644" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="745.1040961608137" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="777.5530082001975" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="784.8558529005692" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="767.6755504768046" cy="185" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="764.2825418610519" cy="185" r="7" fill="#116B65" stroke="white"/>
+<text x="922" y="191" text-anchor="end" font-weight="bold">216.31×</text>
+<text x="36" y="246">P3   字符扫描</text>
+<path d="M384.8766377706361 240 H425.7951645063408" stroke="#116B65" stroke-width="2"/>
+<circle cx="402.38616629835104" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="421.4204754721459" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="410.9779629160487" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="424.7822702860079" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="409.8377007100497" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="384.8766377706361" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="418.9450207725447" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="425.7951645063408" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="421.61658005958566" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="419.8642589572177" cy="240" r="4" fill="#116B65" opacity=".55"/>
+<circle cx="417.15647558995425" cy="240" r="7" fill="#116B65" stroke="white"/>
+<text x="922" y="246" text-anchor="end" font-weight="bold">83.24×</text>
+<text x="36" y="301">P4   嵌套调用</text>
+<path d="M320.0088726376235 295 H347.0457104724092" stroke="#375DA1" stroke-width="2"/>
+<circle cx="342.5028963048802" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="345.40359838063114" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="347.0457104724092" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="340.7886961932423" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="340.2467191838812" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="320.0088726376235" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="346.3577482521223" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="345.7273007196735" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="339.3763455555595" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="344.28170805025417" cy="295" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="342.40259144451676" cy="295" r="7" fill="#375DA1" stroke="white"/>
+<text x="922" y="301" text-anchor="end" font-weight="bold">54.59×</text>
+<text x="36" y="356">P4   管道</text>
+<path d="M320.008872637826 350 H350.52594403407005" stroke="#375DA1" stroke-width="2"/>
+<circle cx="341.47538556116297" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="346.4375795248818" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="346.0512624755637" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="339.78753213144734" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="342.19197569151635" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="320.008872637826" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="343.23527246108233" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="344.6382597054465" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="335.425118566681" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="350.52594403407005" cy="350" r="4" fill="#375DA1" opacity=".55"/>
+<circle cx="341.91943404323445" cy="350" r="7" fill="#375DA1" stroke="white"/>
+<text x="922" y="356" text-anchor="end" font-weight="bold">54.40×</text>
+</g></svg>

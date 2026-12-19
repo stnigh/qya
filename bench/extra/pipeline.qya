@@ -1,0 +1,18 @@
+let n = 500000
+
+fn is_even(x) {
+    return x % 2 == 0
+}
+
+fn square(x) {
+    return x * x
+}
+
+let start = clock()
+let result = range(n)
+    |> filter(is_even)
+    |> map(square)
+    |> sort()
+let elapsed = clock() - start
+print(len(result), result[-1])
+print("seconds", elapsed)

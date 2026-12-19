@@ -1,0 +1,23 @@
+let n = 500000
+let text = "qyabench 0123456789 hello"
+while len(text) < n {
+    text += text
+}
+text = text[:n]
+
+let digits = 0
+let letters = 0
+let spaces = 0
+let start = clock()
+for c in text {
+    if contains("0123456789", c) {
+        digits += 1
+    } else if c >= "a" && c <= "z" {
+        letters += 1
+    } else if c == " " {
+        spaces += 1
+    }
+}
+let elapsed = clock() - start
+print(digits, letters, spaces)
+print("seconds", elapsed)

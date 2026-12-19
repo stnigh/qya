@@ -2,7 +2,7 @@
 
 QYA 是一门轻量级脚本语言，计划用 Python 3.12 编写解释器。这个课程项目从设计语言规则开始，最终用自己实现的语言编写一个可交互的应用，并与 Python 对比运行性能。
 
-**当前进度**　已完成 v1.0 规范初稿、开发计划和首批验收样例。解释器尚未实现，下面的程序展示预期行为。
+**当前进度**　已实现[词法分析器](src/lexer.py)和 [Token 定义](src/token.py)。下一步开发语法分析器。下面的程序展示预期行为，暂时还不能直接执行。
 
 ## 用 QYA 写一个成绩判断程序
 
@@ -32,8 +32,15 @@ print("${student.name}的成绩为${level}")
 ## 从哪里开始
 
 1. 阅读[项目计划](docs/PLAN.md)，了解 M0 到 M5 的开发顺序和每个阶段的验收条件。
-2. 按[第一步指南](docs/START.md)拆解[最小样例](tests/smoke.qya)，先尝试写出词法分析器。
+2. 按[第一步指南](docs/START.md)拆解[最小样例](tests/smoke.qya)，观察词法分析器如何将源码拆成 Token。
 3. 遇到语法或运行结果不确定时，查阅 [QYA v1.0 语言规范](docs/SPEC.md)。这是实现和测试共同采用的版本。
+
+现在可以在项目根目录运行[词法分析器测试](tests/test_lexer.py)，再查看表达式的 Token 序列。
+
+```bash
+python -m unittest discover -s tests -v
+python -c "from src.lexer import Lexer; print(Lexer('2 + 3 * 4').tokenize())"
+```
 
 完成 M1 后，在项目根目录运行以下命令。预期输出一行 `14`，退出码为 `0`。
 

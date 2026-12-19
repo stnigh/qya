@@ -35,7 +35,9 @@ print("${student.name}的成绩为${level}")
 2. 按[第一步指南](docs/START.md)拆解[最小样例](tests/smoke.qya)，观察词法分析器如何将源码拆成 Token。
 3. 遇到语法或运行结果不确定时，查阅 [QYA v1.0 语言规范](docs/SPEC.md)。这是实现和测试共同采用的版本。
 
-在项目根目录运行全部 Python 测试，再查看表达式的 Token 序列和语法树。
+在项目根目录运行 `python tests/run_all.py` 完成[任务二黑盒验收](tests/REPORT.md)。它会从命令行执行 [QYA 自测脚本](tests/tests.qya)和独立样例，按规范附录 A 汇总 44 项结果。单独运行 `python qya.py tests/tests.qya` 只执行语言内断言。
+
+以下命令用于运行开发阶段的 Python 测试和查看语法分析结果。
 
 ```bash
 python -m unittest discover -s tests -v

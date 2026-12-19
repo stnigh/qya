@@ -1,8 +1,8 @@
 # QYA Language
 
-QYA 是一门轻量级脚本语言，计划用 Python 3.12 编写解释器。这个课程项目从设计语言规则开始，最终用自己实现的语言编写一个可交互的应用，并与 Python 对比运行性能。
+QYA 是一门用 Python 3.12 实现的轻量级脚本语言。这个课程项目从设计语言规则开始，最终用自己实现的语言编写一个可交互的应用，并与 Python 对比运行性能。
 
-**当前进度**　已实现[词法分析器](src/lexer.py)和 [Token 定义](src/token.py)。下一步开发语法分析器。下面的程序展示预期行为，暂时还不能直接执行。
+**快速运行**　在仓库根目录执行 `python qya.py tests/smoke.qya`，预期输出 `14`。再运行 `python qya.py examples/grades.qya`，查看[成绩统计示例](examples/grades.qya)如何使用函数、循环、管道和错误捕获。
 
 ## 用 QYA 写一个成绩判断程序
 
@@ -27,7 +27,7 @@ print("${student.name}的成绩为${level}")
 | 2. 自动化测试 | 用 QYA 验证语言行为，用外部脚本检查进程输出与退出码 | `tests/`，覆盖规范附录 A 的 44 项特性 |
 | 3. 性能对比 | 在同样的输入和算法下比较 QYA 与 Python | `bench/` 中的程序、数据与报告 |
 | 4. Agent 指南 | 帮助 Coding Agent 编写、运行和排查 QYA 程序 | `docs/SKILL.md` |
-| 5. 应用开发 | 使用 Coding Agent 开发 200+ 行 QYA 应用 | `app/` 中的源码、说明与演示用例 |
+| 5. 应用开发 | 使用 Coding Agent 编写 200+ 行 [QYA Calc 表达式计算器](docs/PLAN.md#qya-calc) | 计划在 `app/` 提供源码、说明、输入输出样例和协作记录 |
 
 ## 从哪里开始
 
@@ -35,15 +35,21 @@ print("${student.name}的成绩为${level}")
 2. 按[第一步指南](docs/START.md)拆解[最小样例](tests/smoke.qya)，观察词法分析器如何将源码拆成 Token。
 3. 遇到语法或运行结果不确定时，查阅 [QYA v1.0 语言规范](docs/SPEC.md)。这是实现和测试共同采用的版本。
 
-现在可以在项目根目录运行[词法分析器测试](tests/test_lexer.py)，再查看表达式的 Token 序列。
+在项目根目录运行全部 Python 测试，再查看表达式的 Token 序列和语法树。
 
 ```bash
 python -m unittest discover -s tests -v
 python -c "from src.lexer import Lexer; print(Lexer('2 + 3 * 4').tokenize())"
+python -m src.parser
 ```
 
-完成 M1 后，在项目根目录运行以下命令。预期输出一行 `14`，退出码为 `0`。
+## 跟着一行代码读解释器
 
-```bash
-python qya.py tests/smoke.qya
-```
+以 `let x = 2 + 3 * 4` 为例，可以按以下顺序阅读。
+
+1. [qya.py](qya.py) 读取整个文件，调用 [Lexer](src/lexer.py) 和 [Parser](src/parser.py)，得到[语法树节点](src/nodes.py)列表。全部解析成功后才执行。
+2. [interpreter.py](src/interpreter.py) 中的 `run()` 逐条调用 `execute()`。遇到 `Let` 节点时，先用 `evaluate()` 求右侧表达式的值。
+3. 在 `binary()` 里跟踪两次递归求值。乘法返回 12，加法返回 14。具体的运算和类型检查在 [values.py](src/values.py) 的 `calculate()` 中。
+4. 回到 `execute()`，通过 [environment.py](src/environment.py) 的 `define()` 把 14 保存到变量 x。下一行 `print(x)` 会先用 `get()` 读出 14，再由 [builtins_qya.py](src/builtins_qya.py) 输出。
+
+可以在[执行测试](tests/test_interpreter.py)中查看闭包、循环、容器和异常的输入及预期输出。用例采用 Python 3.12 验证。运行期间解释器临时调高 Python 的递归上限，并单独限制 QYA 用户函数最多同时调用 10,000 层。

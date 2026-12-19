@@ -1,0 +1,23 @@
+let student = {name: "张三", age: 20}
+student.scores = [90, 85, 77]
+
+fn average(xs) {
+    let total = 0
+    for s in xs {
+        total += s
+    }
+    total / len(xs)
+}
+
+fn grade(avg) {
+    if avg >= 90 { "A" }
+    else if avg >= 60 { "B" }
+    else { "C" }
+}
+
+let avg = student.scores |> average()
+let level = avg |> grade()
+print("${student.name} 平均分: ${avg} 等级: ${level}")
+
+let r = try(fn() { 1 + "2" })
+print(r.ok, r.error)

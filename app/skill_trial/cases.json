@@ -1,0 +1,54 @@
+{
+  "lex": [
+    [
+      "let x = 003.50 + 2\n",
+      "1:1 LET let\n1:5 IDENT x\n1:7 ASSIGN =\n1:9 FLOAT 003.50\n1:16 PLUS +\n1:18 INT 2\nID x 1\n"
+    ],
+    [
+      "\n\tz9  A _b z9\nA let letter\n",
+      "2:2 IDENT z9\n2:6 IDENT A\n2:8 IDENT _b\n2:11 IDENT z9\n3:1 IDENT A\n3:3 LET let\n3:7 IDENT letter\nID A 2\nID _b 1\nID letter 1\nID z9 2\n"
+    ],
+    [
+      "+-*/%(),=",
+      "1:1 PLUS +\n1:2 MINUS -\n1:3 STAR *\n1:4 SLASH /\n1:5 PERCENT %\n1:6 LPAREN (\n1:7 RPAREN )\n1:8 COMMA ,\n1:9 ASSIGN =\n"
+    ],
+    [
+      "a@7. .5\nX$X\n",
+      "1:1 IDENT a\n1:2 ERROR @\n1:3 INT 7\n1:4 ERROR .\n1:6 ERROR .\n1:7 INT 5\n2:1 IDENT X\n2:2 ERROR $\n2:3 IDENT X\nID X 2\nID a 1\n"
+    ],
+    [
+      "  \n\t\n",
+      ""
+    ],
+    [
+      "min(x,x2)-007\nx2=x\n",
+      "1:1 IDENT min\n1:4 LPAREN (\n1:5 IDENT x\n1:6 COMMA ,\n1:7 IDENT x2\n1:9 RPAREN )\n1:10 MINUS -\n1:11 INT 007\n2:1 IDENT x2\n2:3 ASSIGN =\n2:4 IDENT x\nID min 1\nID x 2\nID x2 2\n"
+    ]
+  ],
+  "expr": [
+    [
+      "2+3*4\n10-3-2\n8/2/2\n",
+      "14\n5\n2.0\n"
+    ],
+    [
+      "-(2+3)*4\n2*--3\n1--2\n",
+      "-20\n6\n3\n"
+    ],
+    [
+      "\t 3.50 + 0.5\n 7 / 2 \n1.25*2\n",
+      "4.0\n3.5\n2.5\n"
+    ],
+    [
+      "1/(2-2)\n42\n3/0.0\n-6/-2\n",
+      "Error: DivisionByZeroError\n42\nError: DivisionByZeroError\n3.0\n"
+    ],
+    [
+      "()\n(1+2\n1 2\n2+\n3@\n2)\n9\n",
+      "Error: SyntaxError\nError: SyntaxError\nError: SyntaxError\nError: SyntaxError\nError: SyntaxError\nError: SyntaxError\n9\n"
+    ],
+    [
+      "\n  \t\n((8-2)*3)/9",
+      "2.0\n"
+    ]
+  ]
+}

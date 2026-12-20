@@ -1,0 +1,16 @@
+let a = input()
+print(a)
+print(len(a))
+print(a[0])
+print(str(2)+"x")
+print("a" <= "z")
+print(input())
+print(input())
+print(input())
+print(input())
+print(true)
+print(null)
+print(1 < 3 && 4 > 1)
+let d = {}
+d["b"] = 1
+print(sorted(d))

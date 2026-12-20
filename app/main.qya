@@ -1,0 +1,283 @@
+let vars = {}
+let history = []
+let sizes = {sqrt: 1, abs: 1, min: 2, max: 2}
+let symbols = {
+    "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH",
+    "%": "PERCENT", "(": "LPAREN", ")": "RPAREN",
+    ",": "COMMA", "=": "ASSIGN"
+}
+
+fn digit(c) {
+    return contains("0123456789", c)
+}
+
+fn letter(c) {
+    if c >= "a" && c <= "z" { return true }
+    if c >= "A" && c <= "Z" { return true }
+    return c == "_"
+}
+
+fn scan(s) {
+    let tokens = []
+    let i = 0
+    while i < len(s) {
+        let start = i
+        let c = s[i]
+        i += 1
+        let kind = ""
+        if c == " " || c == "\t" {
+            continue
+        } else if digit(c) {
+            kind = "INT"
+            while i < len(s) && digit(s[i]) {
+                i += 1
+            }
+            if i < len(s) && s[i] == "." {
+                kind = "FLOAT"
+                i += 1
+                if i == len(s) || !digit(s[i]) {
+                    error("小数点后需要数字")
+                }
+                while i < len(s) && digit(s[i]) {
+                    i += 1
+                }
+            }
+        } else if letter(c) {
+            kind = "IDENT"
+            while i < len(s) && (letter(s[i]) || digit(s[i])) {
+                i += 1
+            }
+            if s[start:i] == "let" {
+                kind = "LET"
+            }
+        } else if has_key(symbols, c) {
+            kind = symbols[c]
+        } else {
+            error("非法字符 " + c)
+        }
+        push(tokens, {kind: kind, text: s[start:i]})
+    }
+    push(tokens, {kind: "EOF", text: ""})
+    return tokens
+}
+
+fn show_tokens(tokens) {
+    let parts = []
+    for t in tokens {
+        if t.kind == "EOF" { break }
+        let name = t.kind
+        if name == "INT" || name == "FLOAT" || name == "IDENT" {
+            name = name + "(" + t.text + ")"
+        }
+        push(parts, name)
+    }
+    return join(parts, " ")
+}
+
+fn peek(p) {
+    return p.tokens[p.pos]
+}
+
+fn take(p) {
+    let t = peek(p)
+    p.pos += 1
+    return t
+}
+
+fn need(p, kind, msg) {
+    if peek(p).kind != kind {
+        error(msg)
+    }
+    return take(p)
+}
+
+fn primary(p) {
+    let t = peek(p)
+    if t.kind == "INT" || t.kind == "FLOAT" {
+        return take(p)
+    }
+    if t.text == "(" {
+        take(p)
+        let tree = expr(p)
+        need(p, "RPAREN", "缺少右括号")
+        return tree
+    }
+    if t.kind != "IDENT" {
+        error("需要数字、变量或括号表达式")
+    }
+    take(p)
+    if peek(p).text != "(" {
+        return t
+    }
+    take(p)
+    let args = []
+    if peek(p).text != ")" {
+        while true {
+            if peek(p).text == "," || peek(p).text == ")" {
+                error("缺少函数参数")
+            }
+            if peek(p).kind == "EOF" { error("缺少右括号") }
+            push(args, expr(p))
+            if peek(p).text == ")" { break }
+            if peek(p).kind == "EOF" { error("缺少右括号") }
+            need(p, "COMMA", "参数之间缺少逗号")
+        }
+    }
+    need(p, "RPAREN", "缺少右括号")
+    return {kind: "CALL", text: t.text, args: args}
+}
+
+fn unary(p) {
+    if peek(p).text == "-" {
+        take(p)
+        return {kind: "NEG", text: "-", args: [unary(p)]}
+    }
+    return primary(p)
+}
+
+fn term(p) {
+    let left = unary(p)
+    while contains(["*", "/", "%"], peek(p).text) {
+        let op = take(p)
+        let right = unary(p)
+        left = {kind: "BINARY", text: op.text, args: [left, right]}
+    }
+    return left
+}
+
+fn expr(p) {
+    let left = term(p)
+    while peek(p).text == "+" || peek(p).text == "-" {
+        let op = take(p)
+        let right = term(p)
+        left = {kind: "BINARY", text: op.text, args: [left, right]}
+    }
+    return left
+}
+
+fn parse(tokens) {
+    let p = {tokens: tokens, pos: 0}
+    let name = ""
+    if peek(p).kind == "LET" {
+        take(p)
+        name = need(p, "IDENT", "let 后需要变量名").text
+        need(p, "ASSIGN", "缺少等号")
+    }
+    let tree = expr(p)
+    if peek(p).kind != "EOF" {
+        error("多余的符号 " + peek(p).text)
+    }
+    if name != "" {
+        return {kind: "LET", text: "let", args: [{kind: "IDENT", text: name}, tree]}
+    }
+    return tree
+}
+
+fn prefix(node) {
+    if !has_key(node, "args") {
+        return node.text
+    }
+    let parts = [node.text]
+    for arg in node.args {
+        push(parts, prefix(arg))
+    }
+    return "(" + join(parts, " ") + ")"
+}
+
+fn call_func(name, args) {
+    if !has_key(sizes, name) {
+        error("未知函数 " + name)
+    }
+    if len(args) != sizes[name] {
+        error(name + " 需要 " + str(sizes[name]) + " 个参数")
+    }
+    let a = calc(args[0])
+    if name == "abs" { return abs(a) }
+    if name == "sqrt" {
+        if a < 0 { error("负数不能开平方") }
+        return sqrt(a)
+    }
+    let b = calc(args[1])
+    if name == "min" { return min(a, b) }
+    return max(a, b)
+}
+
+fn calc(node) {
+    let op = node.text
+    if node.kind == "INT" { return int(op) }
+    if node.kind == "FLOAT" { return float(op) }
+    if node.kind == "IDENT" {
+        if !has_key(vars, op) {
+            error("未定义变量 " + op)
+        }
+        return vars[op]
+    }
+    if node.kind == "CALL" {
+        return call_func(op, node.args)
+    }
+    if node.kind == "NEG" {
+        let child = node.args[0]
+        if child.kind == "INT" {
+            return int("-" + child.text)
+        }
+        return -calc(child)
+    }
+    let a = calc(node.args[0])
+    let b = calc(node.args[1])
+    if op == "+" { return a + b }
+    if op == "-" { return a - b }
+    if op == "*" { return a * b }
+    if b == 0 { error("除数不能为零") }
+    if op == "/" { return a / b }
+    return a % b
+}
+
+fn run(line) {
+    if line[0] == ":" {
+        let i = 1
+        while i < len(line) && !contains(" \t", line[i]) {
+            i += 1
+        }
+        let cmd = line[0:i]
+        let text = trim(line[i:len(line)])
+        if cmd == ":history" {
+            if text != "" { error(":history 不接受参数") }
+            return join(history, "\n")
+        }
+        if cmd != ":tokens" && cmd != ":ast" {
+            error("未知命令 " + cmd)
+        }
+        if text == "" { error("命令后需要表达式") }
+        let tokens = scan(text)
+        if cmd == ":tokens" { return show_tokens(tokens) }
+        return prefix(parse(tokens))
+    }
+    let tree = parse(scan(line))
+    let output = ""
+    if tree.kind == "LET" {
+        let name = tree.args[0].text
+        if has_key(vars, name) || has_key(sizes, name) {
+            error("名称已占用 " + name)
+        }
+        let value = calc(tree.args[1])
+        vars[name] = value
+        output = name + " = " + str(value)
+    } else {
+        output = str(calc(tree))
+    }
+    push(history, line)
+    return output
+}
+
+while true {
+    let line = input()
+    if line == nil { break }
+    line = trim(line)
+    if line == "" { continue }
+    let result = try(fn() { return run(line) })
+    if !result.ok {
+        print("Error: " + result.message)
+    } else if result.value != "" {
+        print(result.value)
+    }
+}

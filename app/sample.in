@@ -1,0 +1,6 @@
+let x = 10
+:tokens 2+3
+:ast 2+3*4
+1/0
+x+2
+:history

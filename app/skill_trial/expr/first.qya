@@ -1,0 +1,110 @@
+// Parse the whole line before evaluating, so a malformed suffix wins over division by zero.
+fn parse(text) {
+    let pos = 0
+    let out = []
+
+    fn peek() {
+        while pos < len(text) {
+            let c = text[pos]
+            if c != " " && c != "\t" { return c }
+            pos += 1
+        }
+        return ""
+    }
+
+    fn digits() {
+        let start = pos
+        while pos < len(text) && contains("0123456789", text[pos]) {
+            pos += 1
+        }
+        if pos == start { error("Expected digits") }
+    }
+
+    fn primary() {
+        if peek() == "(" {
+            pos += 1
+            expression()
+            if peek() != ")" { error("Expected closing parenthesis") }
+            pos += 1
+        } else {
+            let start = pos
+            digits()
+            if pos < len(text) && text[pos] == "." {
+                pos += 1
+                digits()
+                push(out, float(text[start:pos]))
+            } else {
+                push(out, int(text[start:pos]))
+            }
+        }
+    }
+
+    fn unary() {
+        let negative = false
+        while peek() == "-" {
+            negative = !negative
+            pos += 1
+        }
+        primary()
+        if negative { push(out, "neg") }
+    }
+
+    fn product() {
+        unary()
+        while true {
+            let op = peek()
+            if op != "*" && op != "/" { break }
+            pos += 1
+            unary()
+            push(out, op)
+        }
+    }
+
+    fn expression() {
+        product()
+        while true {
+            let op = peek()
+            if op != "+" && op != "-" { break }
+            pos += 1
+            product()
+            push(out, op)
+        }
+    }
+
+    expression()
+    if peek() != "" { error("Unexpected trailing input") }
+    return out
+}
+
+fn evaluate(tokens) {
+    let stack = []
+    for token in tokens {
+        if token == "neg" {
+            push(stack, -pop(stack))
+        } else if token == "+" || token == "-" || token == "*" || token == "/" {
+            let right = pop(stack)
+            let left = pop(stack)
+            if token == "+" { push(stack, left + right) }
+            else if token == "-" { push(stack, left - right) }
+            else if token == "*" { push(stack, left * right) }
+            else { push(stack, left / right) }
+        } else {
+            push(stack, token)
+        }
+    }
+    return pop(stack)
+}
+
+while true {
+    let line = input()
+    if line == nil { break }
+    if trim(line) == "" { continue }
+    let result = try(fn() { evaluate(parse(line)) })
+    if result.ok {
+        print(result.value)
+    } else if result.error == "DivisionByZeroError" {
+        print("Error: DivisionByZeroError")
+    } else {
+        print("Error: SyntaxError")
+    }
+}

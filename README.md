@@ -26,8 +26,10 @@ print("${student.name}的成绩为${level}")
 | 1. 解释器 | 从源码生成词法单元和语法树，再执行程序 | `qya.py`、`src/`、语言规范与使用指南 |
 | 2. 自动化测试 | 用 QYA 验证语言行为，用外部脚本检查进程输出与退出码 | `tests/`，覆盖规范附录 A 的 44 项特性 |
 | 3. 性能对比 | 在同样的输入和算法下比较 QYA 与 Python | `bench/` 中的程序、数据与报告 |
-| 4. Agent 指南 | 帮助 Coding Agent 编写、运行和排查 QYA 程序 | `docs/SKILL.md` |
-| 5. 应用开发 | 使用 Coding Agent 编写 200+ 行 [QYA Calc 表达式计算器](docs/PLAN.md#qya-calc) | 计划在 `app/` 提供源码、说明、输入输出样例和协作记录 |
+| 4. Agent 指南 | 帮助 Coding Agent 编写、运行和排查 QYA 程序 | [SKILL.md](docs/SKILL.md) |
+| 5. 应用开发 | 用 QYA 实现 [QYA Calc 表达式计算器](app/README.md) | [源码](app/main.qya)、[验收样例](app/sample.in)、[预期输出](app/sample.out)、[协作记录](app/DEVELOPMENT.md) |
+
+运行 `python -X utf8 qya.py app/main.qya` 启动计算器。输入 `:ast 2+3*4` 查看前缀表达式 `(+ 2 (* 3 4))`，再输入 `2+3*4` 得到 `14`。
 
 ## 从哪里开始
 

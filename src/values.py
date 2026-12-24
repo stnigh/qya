@@ -86,7 +86,25 @@ def equal(a, b, seen=None):
     return True
 
 
+_INT_MIN = -(1 << 63)
+_INT_MAX = (1 << 63) - 1
+
+
 def calculate(a, op, b, line):
+    if type(a) is int and type(b) is int and op in ("+", "-", "*"):
+        # Match the generic numeric path for both operands and the result.
+        if not (_INT_MIN <= a <= _INT_MAX and _INT_MIN <= b <= _INT_MAX):
+            raise QyaError("OverflowError", "整数超出 64 位范围", line)
+        if op == "+":
+            result = a + b
+        elif op == "-":
+            result = a - b
+        else:
+            result = a * b
+        if not _INT_MIN <= result <= _INT_MAX:
+            raise QyaError("OverflowError", "整数超出 64 位范围", line)
+        return result
+
     if op == "==":
         return equal(a, b)
     if op == "!=":

@@ -272,12 +272,14 @@ class Interpreter:
         line = node.operator.line
         if isinstance(target, nodes.Variable):
             if op == "=":
-                value = self.evaluate(node.value)
+                self.env.assign(target.name, self.evaluate(node.value))
             else:
-                old = self.env.get(target.name)
+                owner = self.env.find(target.name)
+                name = target.name.lexeme
+                old = owner.variables[name]
                 right = self.evaluate(node.value)
-                value = calculate(old, op[0], right, line)
-            self.env.assign(target.name, value)
+                # Read before the RHS; only publish after a successful calculation.
+                owner.variables[name] = calculate(old, op[0], right, line)
             return
 
         obj, key, line = self.location(target)

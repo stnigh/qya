@@ -21,4 +21,4 @@ P1 每组预热 2 轮、记录 10 轮，每轮轮换次序；每个样本启动�
 - `python -m unittest discover -s tests`：30 项。
 - `python qya.py tests/phase3_probe.qya`：复合赋值保持求值顺序；溢出不写回；布尔加法保持类型错误。
 
-原始计时：[p1_v0_v3.json](p1_v0_v3.json)；统计汇总：[summary.json](summary.json)；生产目录验证：[deployed_verify.json](deployed_verify.json)。各版本验证输出在相应版本目录中的 verify.json。未提交或推送。
+原始计时：[p1_v0_v3.json](p1_v0_v3.json)；统计汇总：[summary.json](summary.json)；生产目录验证：[deployed_verify.json](deployed_verify.json)。各版本验证输出在相应版本目录中的 verify.json。

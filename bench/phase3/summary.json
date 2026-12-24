@@ -1,0 +1,22 @@
+{
+  "p1_median_seconds": {
+    "V0": 2.3589999999967404,
+    "V1": 1.75,
+    "V2": 2.2340000000003783,
+    "V3": 1.632499999999709
+  },
+  "p1_V0_to_V3_reduction_pct": 30.796947859179113,
+  "p1_V0_to_V3_speedup": 1.4450229709017832,
+  "assignment_increment_V1_minus_V3_seconds": {
+    "median": 0.125,
+    "min": 0.06199999999807915,
+    "max": 0.1569999999992433,
+    "positive": 10,
+    "negative": 0,
+    "ties": 0,
+    "sign_test_p": 0.001953125
+  },
+  "v4": {
+    "status": "not triggered; V3 reduction >= 15 percent"
+  }
+}

@@ -1,0 +1,10 @@
+let total = 10
+fn rhs() {
+    total = 40
+    3
+}
+total += rhs()
+let high = 9223372036854775807
+let overflow = try(fn(){ high += 1 })
+let boolean = try(fn(){ true + 1 })
+print(total, high, overflow.error, boolean.error)

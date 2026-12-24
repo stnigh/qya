@@ -1,0 +1,8 @@
+let name = input("姓名> ")
+let empty = input()
+let eof = input()
+print(name, len(empty), eof)
+print()
+print("ok", 7, 1.0, true, false, nil, ["x", "a\nb"], {k:"v"})
+print(print("inner"))
+print("a\tb", "\"", "\\", "\${raw}", "\0")

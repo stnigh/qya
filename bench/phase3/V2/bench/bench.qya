@@ -1,0 +1,9 @@
+let n = 1000000
+let start = clock()
+let total = 0
+for i in range(n) {
+    total += i * i
+}
+let elapsed = clock() - start
+print(total)
+print("seconds", elapsed)

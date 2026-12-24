@@ -1,0 +1,3 @@
+print("before")
+len()
+print("after")

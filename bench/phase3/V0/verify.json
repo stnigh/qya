@@ -1,0 +1,17 @@
+{
+  "blackbox": {
+    "exit": 0,
+    "stdout": "QYA assertions: 221/221\nCLI cases: 42/42\nPASS L1 3\nPASS L2 3\nPASS L3 3\nPASS L4 8\nPASS T1 2\nPASS T2 9\nPASS T3 9\nPASS T4 7\nPASS T5 10\nPASS T6 5\nPASS T7 7\nPASS T8 2\nPASS A1 7\nPASS A2 8\nPASS A3 5\nPASS O1 3\nPASS O2 4\nPASS O3 3\nPASS V1 5\nPASS V2 7\nPASS F1 4\nPASS F2 2\nPASS F3 6\nPASS F4 4\nPASS F5 2\nPASS C1 2\nPASS C2 4\nPASS C3 5\nPASS C4 2\nPASS P1 4\nPASS P2 4\nPASS N1 4\nPASS E1 4\nPASS E2 10\nPASS E3 13\nPASS B1 8\nPASS B2 9\nPASS B3 4\nPASS B4 13\nPASS B5 9\nPASS B6 4\nPASS B7 11\nPASS B8 4\nPASS S1 21\nFeatures: 44/44\nALL PASSED\n",
+    "stderr": ""
+  },
+  "unittest": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 1.713s\n\nOK\n"
+  },
+  "phase3_probe": {
+    "exit": 0,
+    "stdout": "13 9223372036854775807 OverflowError TypeError\n",
+    "stderr": ""
+  }
+}

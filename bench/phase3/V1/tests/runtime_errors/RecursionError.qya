@@ -1,0 +1,3 @@
+print("before")
+fn loop(){loop()}; loop()
+print("after")

@@ -1,0 +1,403 @@
+let caught = try(fn(){
+    error("boom")
+})
+
+let passed = 0
+let failed = 0
+
+fn check(id, actual, expected) {
+    if type(actual) == type(expected) && actual == expected {
+        passed += 1
+        print("PASS", id)
+    } else {
+        failed += 1
+        print("FAIL", id, "expected", str(expected), "got", str(actual))
+    }
+}
+
+fn raises(id, f, kind) {
+    let r = try(f)
+    if r.ok {
+        check(id, "no error", kind)
+    } else {
+        check(id, r.error, kind)
+    }
+}
+
+// L1-L4
+let a = 1; let b = 2;; // 忽略下一段 let a = 9
+check("L1-01", a + b, 3)
+check("L1-02", "a//b", "a/" + "/b")
+check("L1-03", 8 / 2, 4.0) // 除法与注释
+check("L2-01", [42, 3.14, "abc", true, false, nil], [40+2, 314/100, "a"+"bc", !false, !true, nil])
+check("L2-02", 1e3, 1000.0)
+check("L2-03", 2.5e-2, 0.025)
+check("L3-01", len("\n\t\r\"\\\0\$"), 7)
+check("L3-02", "\${missing}", "$" + "{missing}")
+check("L3-03", trim("\tA\r\n"), "A")
+let person = {info: {name: "小林"}}
+check("L4-01", "${person.info.name}:${a}", "小林:1")
+raises("L4-02", fn(){ "${unknown}" }, "NameError")
+raises("L4-03", fn(){ "${person.missing}" }, "KeyError")
+raises("L4-04", fn(){ "${a.name}" }, "TypeError")
+
+// T1-T8
+check("T1-01", map([1, 1.0, "", false, nil, [], {}, print], type),
+    ["int", "float", "string", "bool", "nil", "array", "object", "function"])
+check("T1-02", type(fn(){}), "function")
+check("T2-01", 2+3*4-1, 13)
+check("T2-02", (2+3)*4, 20)
+check("T2-03", 1+2.0, 3.0)
+check("T2-04", 4/2, 2.0)
+check("T2-05", 5/2, 2.5)
+check("T2-06", [-7%3, 7%-3, div(-7,3)], [2,-2,-3])
+check("T2-07", 2.5%2, 0.5)
+raises("T2-08", fn(){1%0}, "DivisionByZeroError")
+raises("T2-09", fn(){div(1,0)}, "DivisionByZeroError")
+let high = 9223372036854775807
+let low = -9223372036854775808
+check("T3-01", low+high, -1)
+raises("T3-02", fn(){high+1}, "OverflowError")
+raises("T3-03", fn(){low-1}, "OverflowError")
+raises("T3-04", fn(){high*2}, "OverflowError")
+raises("T3-05", fn(){-low}, "OverflowError")
+raises("T3-06", fn(){9223372036854775808}, "OverflowError")
+raises("T3-07", fn(){1e308*10}, "OverflowError")
+raises("T3-08", fn(){1e309}, "OverflowError")
+raises("T3-09", fn(){div(low,-1)}, "OverflowError")
+check("T4-01", "a"+"b", "ab")
+let original = [1]
+let combined = original + [2]
+combined[0] = 3
+check("T4-02", [original,combined], [[1],[3,2]])
+raises("T4-03", fn(){1+"2"}, "TypeError")
+raises("T4-04", fn(){true+1}, "TypeError")
+raises("T4-05", fn(){nil+1}, "TypeError")
+raises("T4-06", fn(){"s"*3}, "TypeError")
+raises("T4-07", fn(){-false}, "TypeError")
+check("T5-01", 1 == 1.0, true)
+check("T5-02", true != 1 && nil != false && "1" != 1, true)
+check("T5-03", nil == nil && "a" == "a" && "a" != "b", true)
+check("T5-04", [{a:1,b:[2]}] == [{b:[2.0],a:1}], true)
+check("T5-05", [true] != [1] && [1] != [1,2], true)
+let ring = []
+let other = []
+push(ring,ring)
+push(other,other)
+check("T5-06", ring == other, true)
+push(other,1)
+check("T5-07", ring != other, true)
+let obj1 = {x:1}
+let obj2 = {x:1}
+obj1.link = obj1
+obj2.link = obj2
+check("T5-08", obj1 == obj2, true)
+obj2.x = 2
+check("T5-09", obj1 != obj2, true)
+let f = fn(){1}
+let alias = f
+check("T5-10", f == alias && f != fn(){1} && print != len, true)
+check("T6-01", 1 < 1.5 && 2 >= 2.0 && 3 > 1 && 0 <= 0, true)
+check("T6-02", "aa" < "ab" && "b" >= "a", true)
+raises("T6-03", fn(){1 < "2"}, "TypeError")
+raises("T6-04", fn(){true > false}, "TypeError")
+raises("T6-05", fn(){[] <= []}, "TypeError")
+check("T7-01", false && error("unexpected"), false)
+check("T7-02", true || missing, true)
+check("T7-03", !false && false || true, true)
+raises("T7-04", fn(){!1}, "TypeError")
+raises("T7-05", fn(){true && 0}, "TypeError")
+raises("T7-06", fn(){nil || true}, "TypeError")
+raises("T7-07", fn(){false || "x"}, "TypeError")
+raises("T8-01", fn(){if 0 {}}, "TypeError")
+raises("T8-02", fn(){while nil {}}, "TypeError")
+
+// A1-A3
+let xs = [1,"two",true,]
+let same = xs
+same[-1] = 3
+check("A1-01", [xs[-3],xs[1],xs[-1]], [1,"two",3])
+raises("A1-02", fn(){xs[3]}, "IndexError")
+raises("A1-03", fn(){xs[-4]}, "IndexError")
+raises("A1-04", fn(){xs[len(xs)] = 4}, "IndexError")
+check("A1-05", len(xs), 3)
+raises("A1-06", fn(){xs[true]}, "TypeError")
+raises("A1-07", fn(){[][-1]}, "IndexError")
+check("A2-01", xs[1:2], ["two"])
+check("A2-02", xs[:2], [1,"two"])
+check("A2-03", xs[-1:], [3])
+check("A2-04", xs[-20:20], xs)
+check("A2-05", xs[2:1], [])
+let copy = xs[:]
+copy[0] = nil
+check("A2-06", xs[0], 1)
+check("A2-07", "小林你好"[-3:-1], "林你")
+raises("A2-08", fn(){xs[1.0:]}, "TypeError")
+let word = "中🌱A"
+check("A3-01", len(word), 3)
+check("A3-02", word[-2], "🌱")
+raises("A3-03", fn(){word[3]}, "IndexError")
+raises("A3-04", fn(){word[0]="Z"}, "TypeError")
+raises("A3-05", fn(){word["0"]}, "TypeError")
+
+// O1-O3
+let obj = {a:1,"my key":2,a:3,}
+obj.b = 4
+obj["c"] = 5
+check("O1-01", [obj["a"],obj["my key"],obj["b"],obj.c], [3,2,4,5])
+raises("O1-02", fn(){obj[0]}, "TypeError")
+raises("O1-03", fn(){xs.a}, "TypeError")
+obj.b = nil
+check("O2-01", has_key(obj,"b") && obj.b == nil, true)
+delete obj["b"]
+check("O2-02", has_key(obj,"b"), false)
+raises("O2-03", fn(){obj.b}, "KeyError")
+raises("O2-04", fn(){delete obj.b}, "KeyError")
+delete obj.a
+obj.a = 9
+check("O3-01", keys(obj), ["my key","c","a"])
+check("O3-02", values(obj), [2,5,9])
+check("O3-03", str(obj), "{\"my key\": 2, c: 5, a: 9}")
+
+// V1-V2
+let x = 1
+x = 2
+x += 4
+x -= 1
+x *= 3
+x %= 8
+x /= 2
+check("V1-01", x, 3.5)
+raises("V1-02", fn(){notDeclared}, "NameError")
+raises("V1-03", fn(){notDeclared=4}, "NameError")
+raises("V1-04", fn(){let before = later; let later = 1}, "NameError")
+let calls = 0
+fn index(){ calls += 1; 0 }
+xs[index()] += 7
+check("V1-05", [calls,xs[0]], [1,8])
+{
+    let x = 9
+    check("V2-01", x, 9)
+}
+check("V2-02", x, 3.5)
+{ x = 5 }
+check("V2-03", x, 5)
+raises("V2-04", fn(){let y=1; let y=2}, "NameError")
+fn duplicate(v){let v=2}
+raises("V2-05", fn(){duplicate(1)}, "NameError")
+{ let len = 42; check("V2-06", len, 42) }
+
+// F1-F5
+fn depth(n) { if n == 0 {0} else {1 + depth(n-1)} }
+fn even(n) { if n == 0 {true} else {odd(n-1)} }
+fn odd(n) { if n == 0 {false} else {even(n-1)} }
+check("F1-01", even(20) && odd(21), true)
+check("F1-02", fn(n){n*2}(7), 14)
+check("F1-03", depth(9999), 9999)
+raises("F1-04", fn(){depth(20000)}, "RecursionError")
+fn counter() {
+    let n = 0
+    fn next(){ n += 1; n }
+    return next
+}
+let first = counter()
+let second = counter()
+check("F2-01", [first(),first(),second(),first()], [1,2,1,3])
+fn readX(){x}
+{let x = 77; check("F2-02", readX(), 5)}
+fn explicit(){while true {if true {return 7}}}
+fn implicit(){let n=2; n+1}
+fn newline(){return
+    5}
+check("F3-01", explicit(), 7)
+check("F3-02", implicit(), 3)
+check("F3-03", newline(), nil)
+check("F3-04", fn(){let n=1}(), nil)
+check("F3-05", fn(){}(), nil)
+check("F3-06", fn(){return; 2}(), nil)
+raises("F4-01", fn(){even()}, "ArgumentError")
+raises("F4-02", fn(){even(1,2)}, "ArgumentError")
+raises("F4-03", fn(){x()}, "TypeError")
+raises("F4-04", fn(){len()}, "ArgumentError")
+fn identity(value){value}
+let funcs = [identity(even), {run:odd}]
+check("F5-01", funcs[0](2) && funcs[1].run(3), true)
+check("F5-02", identity(len)("abc"), 3)
+
+// C1-C4
+let mark = 0
+if false {mark = 1}
+else if true {mark = 2}
+else {mark = 3}
+if false {mark = 4}
+check("C1-01", mark, 2)
+check("C1-02", fn(){if false {1}}(), nil)
+let result = if false {missing} else if true {let z = 4; z+1} else {0}
+check("C2-01", result, 5)
+check("C2-02", if true {} else {0}, nil)
+let i = 0
+while i < 3 { i += 1 }
+check("C3-01", i, 3)
+let readers = []
+let data = [1,2,3]
+for item in data {
+    push(readers,fn(){item})
+    if len(data) < 6 {push(data,0)}
+}
+check("C3-02", len(readers), 3)
+check("C3-03", [readers[0](),readers[1](),readers[2]()], [1,2,3])
+let letters = []
+for letter in word {push(letters,letter)}
+check("C3-04", letters, ["中","🌱","A"])
+raises("C3-05", fn(){for k in obj {}}, "TypeError")
+let kept = []
+for j in range(6) {
+    if j == 1 {continue}
+    if j == 4 {break}
+    push(kept,j)
+}
+check("C4-01", kept, [0,2,3])
+let steps = 0
+while steps < 5 {
+    steps += 1
+    if steps < 3 {continue}
+    break
+}
+check("C4-02", steps, 3)
+
+// P1-P2, N1
+fn add(v,w){v+w}
+fn pack(v,w,z){[v,w,z]}
+let tools = {add:add}
+check("P1-01", -3 |> abs, 3)
+check("P1-02", 1 |> pack(2,3), [1,2,3])
+check("P1-03", 3 |> tools.add(4) |> add(8), 15)
+check("P1-04", 4 |> identity(), 4)
+check("P2-01", 1+2 |> str, "3")
+check("P2-02", true || false |> type, "bool")
+let order = []
+let route = {run:identity}
+fn source(){push(order,1); route.run = pack; 5}
+fn arg(n){push(order,n); route.run = identity; n}
+let output = source()
+    // 续行
+    |> route.run(arg(2),arg(3))
+check("P2-03", order, [1,2,3])
+check("P2-04", output, [5,2,3])
+let total =
+    1 +
+    2 *
+    3
+total +=
+    1
+check("N1-01", total, 8)
+let inside = (1
+    + 2)
+check("N1-02", inside, 3)
+let multiline = {
+    scores:
+        [1,
+         2,],
+}
+check("N1-03", pack(
+    multiline.scores[0],
+    2,
+    3,
+), [1,2,3])
+let flag = !
+    false
+check("N1-04", flag, true)
+
+// E1-E2
+check("E1-01", try(fn(){42}), {ok:true,value:42})
+check("E1-02", [caught.ok,caught.error,caught.message,caught.line], [false,"Error","boom",2])
+check("E1-03", try(fn(v){v}).error, "ArgumentError")
+raises("E1-04", fn(){try(1)}, "TypeError")
+raises("E2-01", fn(){1+nil}, "TypeError")
+raises("E2-02", fn(){missingName}, "NameError")
+raises("E2-03", fn(){[][0]}, "IndexError")
+raises("E2-04", fn(){obj.missing}, "KeyError")
+raises("E2-05", fn(){1/0.0}, "DivisionByZeroError")
+raises("E2-06", fn(){add(1)}, "ArgumentError")
+raises("E2-07", fn(){high+1}, "OverflowError")
+raises("E2-08", fn(){sqrt(-1)}, "ValueError")
+raises("E2-09", fn(){depth(20000)}, "RecursionError")
+raises("E2-10", fn(){error("test")}, "Error")
+
+// B1-B8
+check("B1-01", [str(7),str(1.0),str(true),str(false),str(nil)], ["7","1.0","true","false","nil"])
+check("B1-02", str(["a\nb",true,nil]), "[\"a\\nb\", true, nil]")
+check("B1-03", str({v:"x"}), "{v: \"x\"}")
+check("B1-04", [str(add),str(f),str(print)], ["<fn add>","<fn>","<builtin print>"])
+check("B1-05", str(ring), "[[...]]")
+check("B1-06", str(obj1), "{x: 1, link: {...}}")
+check("B1-07", str(1e-7), "1e-07")
+check("B2-01", abs(-2.5), 2.5)
+check("B2-02", min(1,2.5), 1)
+check("B2-03", max(1,2.5), 2.5)
+check("B2-04", div(-5,2), -3)
+check("B2-05", floor(-2.3), -3)
+check("B2-06", sqrt(9), 3.0)
+raises("B2-07", fn(){abs(low)}, "OverflowError")
+raises("B2-08", fn(){div(3.0,2)}, "TypeError")
+raises("B2-09", fn(){sqrt(-1)}, "ValueError")
+fn sample(){
+    let nums = []
+    for j in range(32) {push(nums,rand_int(-2,5))}
+    nums
+}
+rand_seed(7)
+let nums = sample()
+rand_seed(7)
+check("B3-01", sample(), nums)
+check("B3-02", filter(nums,fn(v){type(v)!="int" || v < -2 || v > 5}), [])
+check("B3-03", rand_int(5,5), 5)
+raises("B3-04", fn(){rand_int(2,1)}, "ValueError")
+check("B4-01", [range(3),range(-1,2),range(-1),range(4,4)], [[0,1,2],[-1,0,1],[],[]])
+let items = [3,1]
+let pushed = push(items,2)
+check("B4-02", pop(pushed), 2)
+check("B4-03", items, [3,1])
+check("B4-04", sort(items), [1,3])
+check("B4-05", items, [3,1])
+check("B4-06", map(items,str), ["3","1"])
+check("B4-07", filter(items,fn(n){n>1}), [3])
+check("B4-08", contains("qya","ya") && contains([[1]],[1]) && !contains([true],1), true)
+check("B4-09", [len(items),len(word),len(obj)], [2,3,3])
+raises("B4-10", fn(){pop([])}, "IndexError")
+raises("B4-11", fn(){filter(items,identity)}, "TypeError")
+raises("B4-12", fn(){sort([1,"a"])}, "TypeError")
+check("B4-13", map(sort([2.0,1,2]),type), ["int","float","int"])
+check("B5-01", split("a,,b",","), ["a","","b"])
+check("B5-02", join(["a","b"],"-"), "a-b")
+check("B5-03", trim(" \tA\r\n"), "A")
+check("B5-04", upper("aBc"), "ABC")
+check("B5-05", lower("aBc"), "abc")
+check("B5-06", replace("aba","a","xy"), "xybxy")
+raises("B5-07", fn(){split("x","")}, "ValueError")
+raises("B5-08", fn(){replace("x","","a")}, "ValueError")
+raises("B5-09", fn(){join([1],",")}, "TypeError")
+let record = {k:nil,v:2}
+check("B6-01", has_key(record,"k") && !has_key(record,"z"), true)
+check("B6-02", keys(record), ["k","v"])
+check("B6-03", values(record), [nil,2])
+raises("B6-04", fn(){has_key(record,0)}, "TypeError")
+check("B7-01", int(-1.9), -1)
+check("B7-02", int("-12"), -12)
+check("B7-03", float(1), 1.0)
+check("B7-04", float("1.5e2"), 150.0)
+check("B7-05", str("QYA"), "QYA")
+raises("B7-06", fn(){int("1.2")}, "ValueError")
+raises("B7-07", fn(){float("abc")}, "ValueError")
+raises("B7-08", fn(){int(true)}, "TypeError")
+raises("B7-09", fn(){float(nil)}, "TypeError")
+raises("B7-10", fn(){int("9223372036854775808")}, "OverflowError")
+raises("B7-11", fn(){float("1e500")}, "OverflowError")
+check("B8-01", try(fn(){error("message")}).message, "message")
+raises("B8-02", fn(){error(1)}, "TypeError")
+let start = clock()
+check("B8-03", type(start), "float")
+check("B8-04", clock() >= start, true)
+
+print("SUMMARY", passed, failed)
+if failed > 0 {error("test failure")}

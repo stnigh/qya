@@ -1,0 +1,3 @@
+print("before")
+sqrt(-1)
+print("after")
